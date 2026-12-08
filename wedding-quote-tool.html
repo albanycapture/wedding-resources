@@ -502,10 +502,32 @@ function updateAddon(id, value) {
 }
 
 // Pricing Logic
-const holidays = [
-  "2026-01-01", "2026-07-04", "2026-12-25", "2026-12-31",
-  "2027-01-01", "2027-07-04", "2027-12-25", "2027-12-31"
-];
+
+// nth weekday (0=Sun..6=Sat) of a month (0-based); n = -1 means the last one
+function nthWeekday(y, m, dow, n) {
+  if (n > 0) {
+    const first = new Date(y, m, 1);
+    return new Date(y, m, 1 + (dow - first.getDay() + 7) % 7 + (n - 1) * 7);
+  }
+  const last = new Date(y, m + 1, 0);
+  return new Date(y, m, last.getDate() - (last.getDay() - dow + 7) % 7);
+}
+
+// Holidays are calculated for any year, so this list never goes stale
+function isHolidayDate(date) {
+  const y = date.getFullYear(), m = date.getMonth(), d = date.getDate(), dow = date.getDay();
+  // New Year's Day, Valentine's, July 4th, Halloween, Christmas Eve, Christmas, New Year's Eve
+  if (['1-1', '2-14', '7-4', '10-31', '12-24', '12-25', '12-31'].includes((m + 1) + '-' + d)) return true;
+  // July 4th long weekend: Sunday the 3rd, or Sunday/Monday the 5th
+  if (m === 6 && ((d === 3 && dow === 0) || (d === 5 && (dow === 0 || dow === 1)))) return true;
+  const same = x => x.getMonth() === m && x.getDate() === d;
+  // Memorial Day & Labor Day weekends (the Sunday and the Monday)
+  for (const mon of [nthWeekday(y, 4, 1, -1), nthWeekday(y, 8, 1, 1)]) {
+    if (same(mon) || same(new Date(y, mon.getMonth(), mon.getDate() - 1))) return true;
+  }
+  // Thanksgiving (4th Thursday of November)
+  return same(nthWeekday(y, 10, 4, 4));
+}
 
 const pricing = {
 photo: { low: { weekday: 100, friSun: 200, sat: 250 }, high: { weekday: 150, friSun: 225, sat: 350 } },
@@ -524,10 +546,13 @@ const day = date.getDay();
 const isHighSeason = (month >= 4 && month <= 9);
 const season = isHighSeason ? 'high' : 'low';
 let dayType = (day === 0 || day === 6) ? 'sat' : (day === 5 ? 'friSun' : 'weekday');
-const isHoliday = holidays.includes(dateVal);
+const isHoliday = isHolidayDate(date);
 
-let photoRate = isHoliday ? pricing.holiday[dayType] : pricing.photo[season][dayType];
-let videoRate = isHoliday ? pricing.holiday[dayType] : pricing.video[season][dayType];
+// Holidays never price below a normal day: use whichever rate is higher
+const normalPhoto = pricing.photo[season][dayType];
+const normalVideo = pricing.video[season][dayType];
+let photoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalPhoto) : normalPhoto;
+let videoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalVideo) : normalVideo;
 
 // Show the exact hourly rate for the chosen date on each service card
 document.getElementById('photoPrice').innerText = "$" + photoRate + " / hr";
