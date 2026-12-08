@@ -547,6 +547,8 @@ const isHighSeason = (month >= 4 && month <= 9);
 const season = isHighSeason ? 'high' : 'low';
 let dayType = (day === 0 || day === 6) ? 'sat' : (day === 5 ? 'friSun' : 'weekday');
 const isHoliday = isHolidayDate(date);
+// Holidays are priced like a weekend day, whatever day of the week they fall on
+if (isHoliday) dayType = 'sat';
 
 // Holidays never price below a normal day: use whichever rate is higher
 const normalPhoto = pricing.photo[season][dayType];
