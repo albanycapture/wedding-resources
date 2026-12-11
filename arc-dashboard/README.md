@@ -10,6 +10,14 @@ CPU load, power and temperature, RAM, UPS load and the time.
 * **Drivers:** No new drivers or kernel components. You only install Rainmeter (free).
 * **Licensing:** The free HWiNFO and Rainmeter are both fine on a personal PC.
 
+> **⚠ Known conflict (found 2026-12-11 on WORK-AC-EDIT):** while the Universal Screen is in
+> **Secondary Screen Mode**, Windows runs it through a USB display driver ("LIANLI USB Secondary
+> Display"). With that driver active, **Lightroom Classic disables GPU acceleration**: System Info shows
+> "Init State: GPU disconnected" and Preferences shows "Graphics acceleration is disabled due to an error".
+> Pinning Lightroom to the B60 in Windows Graphics settings did **not** fix it. Turning Secondary Screen
+> Mode off restored full acceleration. On an editing machine, don't leave this dashboard running on the
+> Universal Screen.
+
 ## Setup (about 10 minutes)
 
 ### 1. HWiNFO: set it to start on its own (one time)
