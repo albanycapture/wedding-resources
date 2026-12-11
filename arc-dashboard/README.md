@@ -78,6 +78,10 @@ Rainmeter redraws once a second and reads values every 2 seconds. Every 2 minute
 HWiNFO writes a handful of registry values each poll. To confirm the cost on your PC, open Task Manager during a
 Lightroom export and check **Rainmeter.exe** and **HWiNFO64.exe**.
 
+## Updating to a new version
+Unzip the new package and run the same `Install.ps1` command again. It keeps your `Monitor=` number and
+your sensor choices, so no questions are asked.
+
 ## Removing it
 Right-click the dashboard > **Unload skin**. To remove it completely, uninstall Rainmeter and turn off
 **Enable reporting to Gadget** in HWiNFO.

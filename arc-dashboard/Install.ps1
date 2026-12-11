@@ -40,9 +40,23 @@ $dest = Join-Path $skins 'ArcDashboard'
 $keep = Join-Path $dest '@Resources\sensors.json'
 $backup = $null
 if (Test-Path $keep) { $backup = Get-Content $keep -Raw }
+# Remember the Monitor= value from an earlier install so updates keep the dashboard on the right screen
+$oldIni = Join-Path $dest 'Dashboard.ini'
+$monitor = $null
+if (Test-Path $oldIni) {
+  $m = Select-String -Path $oldIni -Pattern '^Monitor=(\d+)' | Select-Object -First 1
+  if ($m) { $monitor = $m.Matches[0].Groups[1].Value }
+}
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Copy-Item -Path (Join-Path $src '*') -Destination $dest -Recurse -Force
 if ($backup) { Set-Content -Path $keep -Value $backup -Encoding UTF8 }
+if ($monitor) {
+  $newIni = Join-Path $dest 'Dashboard.ini'
+  $text = [IO.File]::ReadAllText($newIni)
+  $text = [regex]::Replace($text, '(?m)^Monitor=\d+', "Monitor=$monitor")
+  [IO.File]::WriteAllText($newIni, $text, [Text.Encoding]::Unicode)
+  Write-Host "Kept your monitor setting: Monitor=$monitor" -ForegroundColor Green
+}
 Write-Host "Skin copied to: $dest" -ForegroundColor Green
 
 # 3. HWiNFO Gadget values
@@ -57,8 +71,14 @@ while (-not (Test-Path 'HKCU:\Software\HWiNFO64\VSB')) {
   if ($a -eq 'q') { exit 1 }
 }
 
-# 4. Map sensors (interactive)
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $dest '@Resources\Map-Sensors.ps1')
+# 4. Map sensors (interactive the first time; silent when updating)
+$mapper = Join-Path $dest '@Resources\Map-Sensors.ps1'
+if ($backup) {
+  Write-Host 'Keeping your existing sensor choices.' -ForegroundColor Green
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $mapper -Quiet
+} else {
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $mapper
+}
 
 # 5. Load the skin
 if (-not (Get-Process Rainmeter -ErrorAction SilentlyContinue)) {
