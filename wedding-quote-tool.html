@@ -171,6 +171,7 @@
   border-radius: 99px;
   background: #e8e0d5;
 }
+.min-note { display: block; text-align: center; color: #aaa; font-size: 0.72em; margin-top: 8px; letter-spacing: 1px; }
 .slider-range {
   display: flex;
   justify-content: space-between;
@@ -225,7 +226,6 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
 .addon-item { margin-bottom: 14px; }
 .addon-item:last-child { margin-bottom: 0; }
 .addon-note { font-size: 0.76em; color: #a99d86; line-height: 1.45; margin: 2px 0 0 30px; }
-.addon-select { width: 100%; padding: 10px; border: 1px solid #eee; border-radius: 4px; font-size: 0.9rem; background: #fafafa; color: #555; margin-top: 8px; }
 
 /* Date hero — the couple's big moment */
 .date-hero { text-align: center; margin: 6px 0 10px; }
@@ -267,6 +267,32 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
 .deposit-amount { font-family: 'Georgia', serif; font-size: 1.6em; color: var(--gold); font-weight: bold; margin: 2px 0 10px; }
 .deposit-note { font-size: 0.72em; color: #a99d86; line-height: 1.6; letter-spacing: 0.2px; }
 .deposit-note strong { color: var(--gold); font-weight: 700; }
+
+/* Collections (packages) — presets that fill the builder below */
+.pkg-intro { text-align: center; font-size: 0.8em; color: #857c6c; margin: -2px 0 14px; }
+.pkg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pkg { position: relative; border: 1.5px solid #e8e8e8; border-top: 3px solid var(--gold); border-radius: 8px; padding: 20px 20px 16px; cursor: pointer; background: #fff; transition: all 0.25s ease; user-select: none; }
+.pkg:hover { border-color: var(--gold); background: #fdf9f3; }
+.pkg.popular { background: #fbf6ee; }
+.pkg.selected { border-color: var(--gold); background: var(--gold-light); box-shadow: 0 0 0 2px rgba(175,147,93,0.25); }
+.pkg:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pkg-badge { position: absolute; top: 12px; right: 12px; background: var(--dark); color: #fff; font-size: 0.6em; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 8px; border-radius: 3px; }
+.pkg-name { font-family: 'Georgia', serif; font-size: 1.15em; margin: 0; color: var(--dark); }
+.pkg-price { font-family: 'Georgia', serif; font-size: 1.9em; color: var(--gold); font-weight: bold; margin: 2px 0 8px; }
+.pkg-list { margin: 0; padding-left: 18px; font-size: 0.82em; color: #555; line-height: 1.55; }
+.pkg-sum { display: none; font-size: 0.8em; color: #857c6c; }
+.pkg-pick { display: none; margin-top: 10px; font-size: 0.72em; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+.pkg.selected .pkg-pick { display: block; }
+.pkg-line { font-size: 0.75em; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); font-weight: bold; margin-top: 4px; }
+@media (max-width: 640px) {
+  .pkg-grid { grid-template-columns: 1fr; gap: 10px; }
+  .pkg { padding: 14px 16px 12px; }
+  .pkg-price { font-size: 1.5em; margin: 0 0 2px; }
+  .pkg-list { display: none; }
+  .pkg-sum { display: block; }
+  .pkg.selected .pkg-list { display: block; margin-top: 8px; }
+  .pkg.selected .pkg-sum { display: none; }
+}
 </style>
 </head>
 <body>
@@ -282,7 +308,14 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
 
 <div id="lockable" class="locked">
 
-<span class="label-head">Build Your Coverage</span>
+<!-- ===== COLLECTIONS (packages fill the builder below) ===== -->
+<div id="packages">
+<span class="label-head">Start With a Collection</span>
+<p class="pkg-intro">Priced for your date. Tap one to start, then adjust anything below.</p>
+<div class="pkg-grid" id="pkgGrid"></div>
+</div>
+
+<span class="label-head">Or Build Your Own</span>
 
 <!-- ===== PHOTOGRAPHY ===== -->
 <div class="service-card" id="photoCard" onclick="toggleService('photo')">
@@ -301,7 +334,7 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
     <input type="range" class="hour-slider" id="photoHours" min="3" max="12" value="6" step="1"
       oninput="updateSlider('photo', this.value)" onclick="event.stopPropagation()">
     <div class="slider-range"><span>3 hrs</span><span>12 hrs</span></div>
-    <small style="display:block;text-align:center;color:#aaa;font-size:0.72em;margin-top:8px;letter-spacing:1px;">3-hour minimum on all services</small>
+    <small class="min-note">3-hour minimum on all services</small>
 
     <p class="service-desc">Includes about <strong>50 edited photos per hour</strong>. Every image is hand-finished — color &amp; lighting balanced, distracting objects removed, and soft, natural skin retouching.</p>
 
@@ -352,7 +385,7 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
     <input type="range" class="hour-slider" id="videoHours" min="3" max="12" value="6" step="1"
       oninput="updateSlider('video', this.value)" onclick="event.stopPropagation()">
     <div class="slider-range"><span>3 hrs</span><span>12 hrs</span></div>
-    <small style="display:block;text-align:center;color:#aaa;font-size:0.72em;margin-top:8px;letter-spacing:1px;">3-hour minimum on all services</small>
+    <small class="min-note">3-hour minimum on all services</small>
 
     <p class="service-desc">One videographer filming in <strong>4K</strong> with external microphones &amp; ceremony spot-lighting. Includes three edited films: a 15-second social clip, a 2-minute highlight recap, and a 40-minute ceremony &amp; reception film. Questions about the films? We'll walk you through it.</p>
 
@@ -391,7 +424,7 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
     <input type="range" class="hour-slider" id="contentHours" min="3" max="12" value="6" step="1"
       oninput="updateSlider('content', this.value)" onclick="event.stopPropagation()">
     <div class="slider-range"><span>3 hrs</span><span>12 hrs</span></div>
-    <small style="display:block;text-align:center;color:#aaa;font-size:0.72em;margin-top:8px;letter-spacing:1px;">3-hour minimum on all services</small>
+    <small class="min-note">3-hour minimum on all services</small>
 
     <p class="service-desc">Candid, in-the-moment content — one creator with an <strong>iPhone Pro (or newer)</strong> grabbing short clips throughout your day for a relaxed, unobtrusive feel. Includes <strong>two planned reels</strong>, edited to your liking.</p>
   </div>
@@ -404,6 +437,7 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
 
 <div class="total-box">
 <strong>Estimated Investment</strong>
+<div id="pkg-line" class="pkg-line" style="display:none;"></div>
 <span id="total-price">$0</span>
 <div style="text-align:center;"><span id="discount-display" class="discount-badge" style="display:none;"></span></div>
 
@@ -460,6 +494,8 @@ input, textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-rad
 </div>
 
 <script>
+// Short helper for looking up page elements (keeps the embed under Pixieset's size limit)
+const byId = id => document.getElementById(id);
 
 // --- SETUP ---
 (function() {
@@ -470,8 +506,8 @@ emailjs.init("MJMbQuwS_AO0Nz3cR");
 
 // Service card toggle
 function toggleService(service) {
-  const checkbox = document.getElementById(service);
-  const card = document.getElementById(service + 'Card');
+  const checkbox = byId(service);
+  const card = byId(service + 'Card');
   checkbox.checked = !checkbox.checked;
   if (checkbox.checked) {
     card.classList.add('selected');
@@ -489,15 +525,15 @@ function fillSlider(slider) {
 
 // Main service slider (Photography / Videography / Content Creator)
 function updateSlider(service, value) {
-  document.getElementById(service + 'HoursDisplay').innerText = value;
-  fillSlider(document.getElementById(service + 'Hours'));
+  byId(service + 'HoursDisplay').innerText = value;
+  fillSlider(byId(service + 'Hours'));
   calculate();
 }
 
 // Add-on slider (Second Photographer, Second Videographer, Film rolls)
 function updateAddon(id, value) {
-  document.getElementById(id + 'Val').innerText = value;
-  fillSlider(document.getElementById(id));
+  byId(id + 'Val').innerText = value;
+  fillSlider(byId(id));
   calculate();
 }
 
@@ -535,10 +571,9 @@ video: { low: { weekday: 150, friSun: 250, sat: 300 }, high: { weekday: 200, fri
 holiday: { weekday: 150, friSun: 225, sat: 350 }
 };
 
-function calculate() {
-const dateVal = document.getElementById('weddingDate').value;
-if (!dateVal) return;
-
+// Price any selection for a date. The builder and the collection cards
+// both use this, so a card's price always matches the total.
+function priceQuote(s, dateVal) {
 const date = new Date(dateVal + 'T00:00:00');
 const month = date.getMonth();
 const day = date.getDay();
@@ -553,59 +588,149 @@ if (isHoliday) dayType = 'sat';
 // Holidays never price below a normal day: use whichever rate is higher
 const normalPhoto = pricing.photo[season][dayType];
 const normalVideo = pricing.video[season][dayType];
-let photoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalPhoto) : normalPhoto;
-let videoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalVideo) : normalVideo;
-
-// Show the exact hourly rate for the chosen date on each service card
-document.getElementById('photoPrice').innerText = "$" + photoRate + " / hr";
-document.getElementById('videoPrice').innerText = "$" + videoRate + " / hr";
-
-const usePhoto = document.getElementById('photo').checked;
-const useVideo = document.getElementById('video').checked;
-const useContent = document.getElementById('content').checked;
-const photoHrs = parseFloat(document.getElementById('photoHours').value) || 6;
-const videoHrs = parseFloat(document.getElementById('videoHours').value) || 6;
-const contentHrs = parseFloat(document.getElementById('contentHours').value) || 6;
+const photoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalPhoto) : normalPhoto;
+const videoRate = isHoliday ? Math.max(pricing.holiday[dayType], normalVideo) : normalVideo;
 
 // --- Discountable subtotal: primary services + labor add-ons ---
-let subtotal = 0;
-if (usePhoto) subtotal += (photoRate * photoHrs);
-if (useVideo) subtotal += (videoRate * videoHrs);
-if (useContent) subtotal += (150 * contentHrs);
-
-// Second Photographer ($85/hr) — only counts when Photography is selected
-if (usePhoto && document.getElementById('secondPhoto').checked) {
-  subtotal += (85 * (parseFloat(document.getElementById('secondPhotoHours').value) || 0));
-}
-// Second Videographer ($125/hr) — only counts when Videography is selected
-if (useVideo && document.getElementById('secondVideo').checked) {
-  subtotal += (125 * (parseFloat(document.getElementById('secondVideoHours').value) || 0));
-}
+let total = 0;
+if (s.photo) total += (photoRate * s.photoHrs);
+if (s.video) total += (videoRate * s.videoHrs);
+if (s.content) total += (150 * s.contentHrs);
+// Second Photographer ($85/hr) / Second Videographer ($125/hr) — only with their service
+if (s.photo && s.secondPhoto) total += (85 * s.secondPhotoHrs);
+if (s.video && s.secondVideo) total += (125 * s.secondVideoHrs);
 
 // --- Discounts (stack), applied to the discountable subtotal only ---
 const now = new Date();
 const sixMonthsOut = new Date(now.setMonth(now.getMonth() + 6));
 const isEarlyBooking = new Date(dateVal) > sixMonthsOut;
-let finalMultiplier = 1.0;
-let discounts = [];
-
-if (usePhoto && useVideo) {
-  finalMultiplier *= 0.95;
-  discounts.push("5% Bundle");
-}
-if (isEarlyBooking) {
-  finalMultiplier *= 0.95;
-  discounts.push("5% Early Booking");
-}
-
-subtotal *= finalMultiplier;
+let mult = 1.0;
+const discounts = [];
+if (s.photo && s.video) { mult *= 0.95; discounts.push("5% Bundle"); }
+if (isEarlyBooking) { mult *= 0.95; discounts.push("5% Early Booking"); }
+total *= mult;
 
 // Film Photography ($70/roll) — physical product, NOT discounted; added after
-if (usePhoto && document.getElementById('filmPhoto').checked) {
-  subtotal += (70 * (parseFloat(document.getElementById('filmRolls').value) || 0));
+if (s.photo && s.film) total += (70 * s.filmRolls);
+
+return { total, photoRate, videoRate, mult, discounts };
 }
 
-const badge = document.getElementById('discount-display');
+// What the couple has selected in the builder right now
+function readSelection() {
+const on = id => byId(id).checked;
+const num = (id, d) => parseFloat(byId(id).value) || d;
+return {
+  photo: on('photo'), video: on('video'), content: on('content'),
+  photoHrs: num('photoHours', 6), videoHrs: num('videoHours', 6), contentHrs: num('contentHours', 6),
+  secondPhoto: on('secondPhoto'), secondPhotoHrs: num('secondPhotoHours', 0),
+  secondVideo: on('secondVideo'), secondVideoHrs: num('secondVideoHours', 0),
+  film: on('filmPhoto'), filmRolls: num('filmRolls', 0)
+};
+}
+
+// --- Collections: each is just a preset selection (no prices of their own) ---
+const PACKAGES = [
+  { name: 'The Intimate', sum: '4 hrs photography',
+    sel: { photo: true, photoHrs: 4 },
+    items: ['4 hours of photography', 'About 200 hand-edited photos', 'Private online gallery with download &amp; print rights'] },
+  { name: 'The Classic', sum: '8 hrs photography + second photographer',
+    sel: { photo: true, photoHrs: 8, secondPhoto: true, secondPhotoHrs: 6 },
+    items: ['8 hours of photography', 'Second photographer for 6 hours', '400+ hand-edited photos', 'Private online gallery with download &amp; print rights'] },
+  { name: 'Photo + Film', sum: '6 hrs photography + 6 hrs 4K film', popular: true,
+    sel: { photo: true, photoHrs: 6, video: true, videoHrs: 6 },
+    items: ['6 hours of photography', '6 hours of 4K videography', 'About 300 hand-edited photos', '3 films: 15-second social clip, 2-minute highlight, 40-minute ceremony &amp; reception film', '5% photo + video bundle savings included'] },
+  { name: 'The Full Story', sum: '8 hrs photography + 8 hrs film + second photographer',
+    sel: { photo: true, photoHrs: 8, video: true, videoHrs: 8, secondPhoto: true, secondPhotoHrs: 8 },
+    items: ['8 hours of photography', '8 hours of 4K videography', 'Second photographer for 8 hours', '400+ hand-edited photos + 3 films', '5% photo + video bundle savings included'] }
+];
+
+// A package as a full selection (everything it doesn't include is off)
+const pkgSel = p => Object.assign({ photo: false, video: false, content: false, photoHrs: 6, videoHrs: 6, contentHrs: 6,
+  secondPhoto: false, secondPhotoHrs: 6, secondVideo: false, secondVideoHrs: 6, film: false, filmRolls: 2 }, p.sel);
+
+// Two selections are the same plan if everything that affects the quote matches
+function samePlan(a, b) {
+  const key = s => [s.photo, s.photo && s.photoHrs, s.video, s.video && s.videoHrs, s.content, s.content && s.contentHrs,
+    s.photo && s.secondPhoto, s.photo && s.secondPhoto && s.secondPhotoHrs,
+    s.video && s.secondVideo, s.video && s.secondVideo && s.secondVideoHrs,
+    s.photo && s.film, s.photo && s.film && s.filmRolls].join();
+  return key(a) === key(b);
+}
+
+// The package the current selection matches, if any; anything changed = custom quote
+function matchedPackage() {
+  const s = readSelection();
+  return PACKAGES.find(p => samePlan(s, pkgSel(p)));
+}
+
+// Fill the builder with a package's selections
+function setService(k, on, hrs) {
+  byId(k).checked = on;
+  byId(k + 'Card').classList.toggle('selected', on);
+  if (on) {
+    const sl = byId(k + 'Hours');
+    sl.value = hrs;
+    byId(k + 'HoursDisplay').innerText = hrs;
+    fillSlider(sl);
+  }
+}
+function setAddon(box, wrap, slider, on, val) {
+  byId(box).checked = on;
+  byId(wrap).style.display = on ? 'block' : 'none';
+  if (on) {
+    const sl = byId(slider);
+    sl.value = val;
+    byId(slider + 'Val').innerText = val;
+    fillSlider(sl);
+  }
+}
+function applyPackage(i) {
+  const s = pkgSel(PACKAGES[i]);
+  ['photo', 'video', 'content'].forEach(k => setService(k, s[k], s[k + 'Hrs']));
+  setAddon('secondPhoto', 'secondPhotoHoursWrap', 'secondPhotoHours', s.secondPhoto, s.secondPhotoHrs);
+  setAddon('secondVideo', 'secondVideoHoursWrap', 'secondVideoHours', s.secondVideo, s.secondVideoHrs);
+  setAddon('filmPhoto', 'filmPhotoWrap', 'filmRolls', s.film, s.filmRolls);
+  calculate();
+}
+
+// Draw the collection cards once; calculate() keeps their prices current
+byId('pkgGrid').innerHTML = PACKAGES.map((p, i) =>
+  '<div class="pkg' + (p.popular ? ' popular' : '') + '" id="pkg' + i + '" role="button" tabindex="0" onclick="applyPackage(' + i + ')"' +
+  ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();applyPackage(' + i + ')}">' +
+  (p.popular ? '<span class="pkg-badge">Most popular</span>' : '') +
+  '<p class="pkg-name">' + p.name + '</p>' +
+  '<div class="pkg-price" id="pkgPrice' + i + '">&mdash;</div>' +
+  '<div class="pkg-sum">' + p.sum + '</div>' +
+  '<ul class="pkg-list">' + p.items.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+  '<span class="pkg-pick">&#10003; Selected &mdash; fine-tune it below</span></div>'
+).join('');
+
+function calculate() {
+const dateVal = byId('weddingDate').value;
+if (!dateVal) return;
+
+const s = readSelection();
+const q = priceQuote(s, dateVal);
+let subtotal = q.total;
+const finalMultiplier = q.mult;
+const discounts = q.discounts;
+
+// Show the exact hourly rate for the chosen date on each service card
+byId('photoPrice').innerText = "$" + q.photoRate + " / hr";
+byId('videoPrice').innerText = "$" + q.videoRate + " / hr";
+
+// Collection cards: price each for this date, and highlight the one that matches
+const match = matchedPackage();
+PACKAGES.forEach((p, i) => {
+  byId('pkgPrice' + i).innerText = "$" + Math.round(priceQuote(pkgSel(p), dateVal).total).toLocaleString();
+  byId('pkg' + i).classList.toggle('selected', p === match);
+});
+const pkgLine = byId('pkg-line');
+pkgLine.innerText = match ? match.name + ' collection' : '';
+pkgLine.style.display = match ? 'block' : 'none';
+
+const badge = byId('discount-display');
 if (finalMultiplier < 1.0) {
   badge.innerText = discounts.join(" + ") + " Discount Applied!";
   badge.style.display = "inline-block";
@@ -613,12 +738,12 @@ if (finalMultiplier < 1.0) {
   badge.style.display = "none";
 }
 
-document.getElementById('total-price').innerText = "$" + Math.round(subtotal).toLocaleString();
+byId('total-price').innerText = "$" + Math.round(subtotal).toLocaleString();
 
 // Live 50% deposit — reframes the number and shows only once something is selected
-const depositBox = document.getElementById('deposit-box');
+const depositBox = byId('deposit-box');
 if (subtotal > 0) {
-  document.getElementById('deposit-amount').innerText = "$" + Math.round(subtotal / 2).toLocaleString();
+  byId('deposit-amount').innerText = "$" + Math.round(subtotal / 2).toLocaleString();
   depositBox.style.display = 'block';
 } else {
   depositBox.style.display = 'none';
@@ -627,30 +752,33 @@ if (subtotal > 0) {
 
 // PDF Download
 function downloadPDF() {
-const element = document.getElementById('quote-content');
-const actionButtons = document.getElementById('action-buttons');
-const inquiryForm = document.getElementById('inquiryForm');
+const element = byId('quote-content');
+const actionButtons = byId('action-buttons');
+const inquiryForm = byId('inquiryForm');
+const packages = byId('packages');
 actionButtons.style.display = 'none';
+packages.style.display = 'none';
 const formWasVisible = inquiryForm.style.display === 'block';
 inquiryForm.style.display = 'none';
 const opt = { margin: 0.5, filename: 'Wedding_Quote_2027.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } };
 html2pdf().set(opt).from(element).save().then(() => {
 actionButtons.style.display = 'block';
+packages.style.display = 'block';
 if(formWasVisible) inquiryForm.style.display = 'block';
 });
 }
 
 function showInquiry() {
-document.getElementById('inquiryForm').style.display = 'block';
-document.getElementById('action-buttons').style.display = 'none';
+byId('inquiryForm').style.display = 'block';
+byId('action-buttons').style.display = 'none';
 }
 
 // --- SUBMIT LISTENER (THE BRAIN) ---
-document.getElementById('wedding-contact-form').addEventListener('submit', function(event) {
+byId('wedding-contact-form').addEventListener('submit', function(event) {
 event.preventDefault();
 
 // Safety net: block submission if no wedding date is set
-if (!document.getElementById('weddingDate').value) {
+if (!byId('weddingDate').value) {
   alert('Please select your wedding date first.');
   return;
 }
@@ -664,24 +792,24 @@ submitBtn.style.cursor = 'not-allowed';
 
 // 1. Build Services List
 let services = [];
-let hasPhoto = document.getElementById('photo').checked;
-let hasVideo = document.getElementById('video').checked;
-let hasContent = document.getElementById('content').checked;
+let hasPhoto = byId('photo').checked;
+let hasVideo = byId('video').checked;
+let hasContent = byId('content').checked;
 
-if (hasPhoto) services.push("Photography (" + (document.getElementById('photoHours').value || '6') + " hrs)");
-if (hasVideo) services.push("Videography (" + (document.getElementById('videoHours').value || '6') + " hrs)");
-if (hasContent) services.push("Content Creator (" + (document.getElementById('contentHours').value || '6') + " hrs)");
+if (hasPhoto) services.push("Photography (" + (byId('photoHours').value || '6') + " hrs)");
+if (hasVideo) services.push("Videography (" + (byId('videoHours').value || '6') + " hrs)");
+if (hasContent) services.push("Content Creator (" + (byId('contentHours').value || '6') + " hrs)");
 
 // 2. Build Add-Ons
 let addons = [];
-if (hasPhoto && document.getElementById('secondPhoto').checked) {
-  addons.push("Second Photographer (" + (document.getElementById('secondPhotoHours').value || '?') + " hrs)");
+if (hasPhoto && byId('secondPhoto').checked) {
+  addons.push("Second Photographer (" + (byId('secondPhotoHours').value || '?') + " hrs)");
 }
-if (hasPhoto && document.getElementById('filmPhoto').checked) {
-  addons.push("Film Photography (" + (document.getElementById('filmRolls').value || '?') + " rolls)");
+if (hasPhoto && byId('filmPhoto').checked) {
+  addons.push("Film Photography (" + (byId('filmRolls').value || '?') + " rolls)");
 }
-if (hasVideo && document.getElementById('secondVideo').checked) {
-  addons.push("Second Videographer (" + (document.getElementById('secondVideoHours').value || '?') + " hrs)");
+if (hasVideo && byId('secondVideo').checked) {
+  addons.push("Second Videographer (" + (byId('secondVideoHours').value || '?') + " hrs)");
 }
 
 // 3. --- GALLERY LOGIC ---
@@ -696,26 +824,27 @@ dynamicGalleryUrl = "https://albanycapture.pixieset.com/madelineandjacobswedding
 dynamicGalleryText = "View Full Wedding Galleries";
 }
 
-const currentDiscount = document.getElementById('discount-display').style.display !== 'none'
-? document.getElementById('discount-display').innerText
+const currentDiscount = byId('discount-display').style.display !== 'none'
+? byId('discount-display').innerText
 : "Standard Rate";
 
 // ✅ Build shared data object once
 const formData = {
-from_name:     document.getElementById('user_first_name').value + ' ' + document.getElementById('user_last_name').value,
-user_first_name: document.getElementById('user_first_name').value,
-user_last_name:  document.getElementById('user_last_name').value,
-user_email:    document.getElementById('user_email').value,
-user_phone:    document.getElementById('user_phone').value || 'Not provided',
-wedding_date:  document.getElementById('weddingDate').value,
+from_name:     byId('user_first_name').value + ' ' + byId('user_last_name').value,
+user_first_name: byId('user_first_name').value,
+user_last_name:  byId('user_last_name').value,
+user_email:    byId('user_email').value,
+user_phone:    byId('user_phone').value || 'Not provided',
+wedding_date:  byId('weddingDate').value,
 hours:         [
-                 hasPhoto ? 'Photo: ' + (document.getElementById('photoHours').value || '?') + ' hrs' : '',
-                 hasVideo ? 'Video: ' + (document.getElementById('videoHours').value || '?') + ' hrs' : '',
-                 hasContent ? 'Content: ' + (document.getElementById('contentHours').value || '?') + ' hrs' : ''
+                 hasPhoto ? 'Photo: ' + (byId('photoHours').value || '?') + ' hrs' : '',
+                 hasVideo ? 'Video: ' + (byId('videoHours').value || '?') + ' hrs' : '',
+                 hasContent ? 'Content: ' + (byId('contentHours').value || '?') + ' hrs' : ''
                ].filter(Boolean).join(' / '),
-quote_amount:  document.getElementById('total-price').innerText + " (" + currentDiscount + ")",
-message:       document.getElementById('message').value,
-services_list: services.join(", ") || "No Services Selected",
+quote_amount:  byId('total-price').innerText + " (" + currentDiscount + ")",
+message:       byId('message').value,
+// Collection name rides along in the existing services field (no EmailJS template change)
+services_list: (matchedPackage() ? matchedPackage().name + " collection: " : "") + (services.join(", ") || "No Services Selected"),
 addons_list:   addons.join(", ") || "None"
 };
 
@@ -743,7 +872,7 @@ gallery_text: dynamicGalleryText
 // SOURCE: Website Quote Tool
 
 // Split email to prevent EmailJS asterisk auto-formatting
-const emailVal = document.getElementById('user_email').value;
+const emailVal = byId('user_email').value;
 const emailParts = emailVal.split('@');
 
 // Explicitly exclude user_email from internalParams — use split version only
@@ -764,11 +893,11 @@ emailjs.send('service_vthnr9p', 'template_if84i1q', clientParams)
   })
   .then(function() {
     // Both succeeded — show confirmation immediately and scroll into view
-    document.getElementById('inquiryForm').style.display = 'none';
-    const success = document.getElementById('successMessage');
+    byId('inquiryForm').style.display = 'none';
+    const success = byId('successMessage');
     success.style.display = 'block';
     success.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    document.getElementById('wedding-contact-form').reset();
+    byId('wedding-contact-form').reset();
   })
   .catch(function(error) {
     // Re-enable button on failure so they can try again
@@ -783,16 +912,16 @@ emailjs.send('service_vthnr9p', 'template_if84i1q', clientParams)
 });
 
 // Show/hide add-on sliders when their checkbox toggles
-document.getElementById('secondPhoto').addEventListener('change', function() {
-  document.getElementById('secondPhotoHoursWrap').style.display = this.checked ? 'block' : 'none';
+byId('secondPhoto').addEventListener('change', function() {
+  byId('secondPhotoHoursWrap').style.display = this.checked ? 'block' : 'none';
   calculate();
 });
-document.getElementById('filmPhoto').addEventListener('change', function() {
-  document.getElementById('filmPhotoWrap').style.display = this.checked ? 'block' : 'none';
+byId('filmPhoto').addEventListener('change', function() {
+  byId('filmPhotoWrap').style.display = this.checked ? 'block' : 'none';
   calculate();
 });
-document.getElementById('secondVideo').addEventListener('change', function() {
-  document.getElementById('secondVideoHoursWrap').style.display = this.checked ? 'block' : 'none';
+byId('secondVideo').addEventListener('change', function() {
+  byId('secondVideoHoursWrap').style.display = this.checked ? 'block' : 'none';
   calculate();
 });
 
@@ -800,12 +929,12 @@ document.querySelectorAll('input').forEach(el => el.addEventListener('change', c
 
 // --- DATE GATE: nothing is usable until a wedding date is chosen ---
 function updateLock() {
-  const hasDate = !!document.getElementById('weddingDate').value;
-  document.getElementById('lockable').classList.toggle('locked', !hasDate);
-  document.getElementById('dateHint').style.display = hasDate ? 'none' : 'block';
+  const hasDate = !!byId('weddingDate').value;
+  byId('lockable').classList.toggle('locked', !hasDate);
+  byId('dateHint').style.display = hasDate ? 'none' : 'block';
 }
-document.getElementById('weddingDate').addEventListener('change', updateLock);
-document.getElementById('weddingDate').addEventListener('input', updateLock);
+byId('weddingDate').addEventListener('change', updateLock);
+byId('weddingDate').addEventListener('input', updateLock);
 
 updateLock();
 // Paint the gold fill on every slider at its starting value
